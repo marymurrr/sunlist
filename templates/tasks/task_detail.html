@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ task.title }}{% endblock %}
+
+{% block content %}
+<article class="detail">
+    <div class="page-head">
+        <div>
+            <h1>{{ task.title }}</h1>
+            <p class="muted">
+                {% if task.completed %}Done{% else %}Active{% endif %}
+                {% if task.due_date %} · due {{ task.due_date }}{% endif %}
+                · {{ task.get_priority_display }} priority
+            </p>
+        </div>
+        <div class="actions">
+            <form class="inline" action="{% url 'task-toggle' task.pk %}" method="post">
+                {% csrf_token %}
+                <button class="button" type="submit">
+                    {% if task.completed %}Reopen{% else %}Complete{% endif %}
+                </button>
+            </form>
+            <a class="button" href="{% url 'task-update' task.pk %}">Edit</a>
+            <a class="button danger-button" href="{% url 'task-delete' task.pk %}">Delete</a>
+        </div>
+    </div>
+    {% if task.description %}
+        <p>{{ task.description|linebreaks }}</p>
+    {% else %}
+        <p class="muted">No description added.</p>
+    {% endif %}
+    <p><a href="{% url 'task-list' %}">Back to list</a></p>
+</article>
+{% endblock %}

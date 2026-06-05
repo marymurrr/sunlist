@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}My tasks{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <p class="eyebrow">Today’s focus</p>
+        <h1>My tasks</h1>
+        <p class="muted">A sunny little workspace for your day.</p>
+    </div>
+    <a class="button" href="{% url 'task-create' %}">New task</a>
+</section>
+
+<section class="stats-grid">
+    <div>
+        <span>{{ stats.total }}</span>
+        <p>Total</p>
+    </div>
+    <div>
+        <span>{{ stats.active }}</span>
+        <p>Active</p>
+    </div>
+    <div>
+        <span>{{ stats.done }}</span>
+        <p>Done</p>
+    </div>
+    <div>
+        <span>{{ stats.overdue }}</span>
+        <p>Overdue</p>
+    </div>
+</section>
+
+<form class="search-form" method="get">
+    {% if status and status != 'all' %}
+        <input type="hidden" name="status" value="{{ status }}">
+    {% endif %}
+    <label for="task-search">Search tasks</label>
+    <div>
+        <input id="task-search" type="search" name="q" value="{{ query }}" placeholder="Search by title or description">
+        <button type="submit">Search</button>
+        {% if query %}
+            <a class="secondary" href="{% url 'task-list' %}">Clear</a>
+        {% endif %}
+    </div>
+</form>
+
+<div class="filters">
+    <a href="{% url 'task-list' %}">All</a>
+    <a href="{% url 'task-list' %}?status=active">Active</a>
+    <a href="{% url 'task-list' %}?status=done">Done</a>
+    <a href="{% url 'task-list' %}?status=overdue">Overdue</a>
+</div>
+
+<section class="task-list">
+    {% for task in tasks %}
+        <article class="task-row{% if task.completed %} is-done{% endif %}{% if task.is_overdue %} is-overdue{% endif %}">
+            <div>
+                <a class="task-title" href="{{ task.get_absolute_url }}">{{ task.title }}</a>
+                {% if task.due_date %}
+                    <p class="muted">Due {{ task.due_date }}</p>
+                {% endif %}
+            </div>
+            <div class="actions">
+                <span class="badge priority priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+                {% if task.completed %}
+                    <span class="badge">Done</span>
+                {% elif task.is_overdue %}
+                    <span class="badge badge-overdue">Overdue</span>
+                {% else %}
+                    <span class="badge badge-open">Active</span>
+                {% endif %}
+                <form class="inline" action="{% url 'task-toggle' task.pk %}" method="post">
+                    {% csrf_token %}
+                    <button class="mini-button" type="submit">
+                        {% if task.completed %}Reopen{% else %}Complete{% endif %}
+                    </button>
+                </form>
+                <a href="{% url 'task-update' task.pk %}">Edit</a>
+                <a class="danger" href="{% url 'task-delete' task.pk %}">Delete</a>
+            </div>
+        </article>
+    {% empty %}
+        <div class="empty">
+            <h2>No tasks yet</h2>
+            <p class="muted">Create your first task and start the list.</p>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

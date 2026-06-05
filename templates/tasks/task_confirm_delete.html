@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete task{% endblock %}
+
+{% block content %}
+<section class="form-panel">
+    <h1>Delete this task?</h1>
+    <p>The task "{{ task.title }}" will be permanently deleted.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button class="danger-button" type="submit">Delete</button>
+        <a class="secondary" href="{% url 'task-list' %}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

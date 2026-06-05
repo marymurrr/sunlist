@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign up{% endblock %}
+
+{% block content %}
+<section class="auth-panel">
+    <div class="auth-heading">
+        <p class="eyebrow">Start fresh</p>
+        <h1>Sign up</h1>
+        <p class="muted">Create an account and keep your day beautifully organized.</p>
+    </div>
+    {% if form.errors %}
+        <div class="form-errors">
+            <strong>Please fix the signup details.</strong>
+            {{ form.errors }}
+        </div>
+    {% endif %}
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Create account</button>
+    </form>
+    <p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+</section>
+{% endblock %}
